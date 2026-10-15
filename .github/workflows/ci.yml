@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit-tests:
+    # The standalone suites compile only Foundation-based sources, so they do not depend on the macOS SDK version.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: tools/run_tests.sh
+
+  build:
+    # The full build uses the IOUSBHost framework and was developed against the macOS 27 SDK. It may need
+    # adjusting on older runner images, so a failure here does not fail the workflow.
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build -c release

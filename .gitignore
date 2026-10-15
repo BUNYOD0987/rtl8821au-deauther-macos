@@ -1,0 +1,21 @@
+# SwiftPM and app build output
+.build/
+build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/xcuserdata/
+
+# Realtek firmware and its licence copy stay local (see firmware/README.md and NOTICE)
+firmware/*
+!firmware/README.md
+
+# FreeBSD reference headers fetched by tools/fetch_reference.sh
+reference/
+
+# Local keys, logs and scratch files
+*.pmk
+key.json
+networks.json
+*.log
+
+.DS_Store

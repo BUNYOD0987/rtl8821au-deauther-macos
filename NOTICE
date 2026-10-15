@@ -1,0 +1,113 @@
+NOTICE
+
+This project's own code is licensed under the BSD 2-Clause License (see LICENSE).
+It contains material derived from other projects, and it depends on a firmware
+file it does not contain. This file records both.
+
+
+1. Code derived from the FreeBSD rtwn driver
+--------------------------------------------
+
+The chip bring-up in this project is a Swift port of the FreeBSD "rtwn" driver
+for Realtek RTL8188/RTL8192/RTL8812/RTL8821 wireless chips (sys/dev/rtwn),
+at FreeBSD commit 429f2fb48b92011d07798e681d96aa628fd8e387. The register
+definitions and initialisation tables were generated from its headers by
+tools/gen_regs.py and tools/gen_tables.py (run tools/fetch_reference.sh to get
+the inputs).
+
+Derived files:
+
+  Sources/RTL8821AU/Chip.swift                 power on, firmware download
+  Sources/RTL8821AU/EFuse.swift                configuration ROM layout
+  Sources/RTL8821AU/Init.swift                 MAC, DMA, baseband and RF setup
+  Sources/RTL8821AU/Channel.swift              band and channel switching
+  Sources/RTL8821AU/TX.swift                   TX power and the TX descriptor
+  Sources/RTL8821AU/RX.swift                   RX descriptor layout
+  Sources/RTL8821AU/Calibration.swift          the firmware IQ calibration command
+  Sources/RTL8821AU/Registers.swift            register names and values
+  Sources/RTL8821AU/GeneratedRegisters.swift   generated from the reference headers
+  Sources/RTL8821AU/Tables.swift               generated from the reference headers
+
+Copyright holders of the FreeBSD files this work draws on:
+
+  Copyright (c) 2010 Damien Bergamini <damien.bergamini@free.fr>
+  Copyright (c) 2014-2015 Kevin Lo <kevlo@FreeBSD.org>
+  Copyright (c) 2015 Stefan Sperling <stsp@openbsd.org>
+  Copyright (c) 2015-2019 Andriy Voskoboinyk <avos@FreeBSD.org>
+  Copyright (c) 2017-2018 Farhan Khan <khanzf@gmail.com>
+
+Those files are distributed under one of two licences, reproduced here as the
+licences require. The ISC-style notice covers the files that descend from
+OpenBSD's urtwn driver:
+
+  Permission to use, copy, modify, and distribute this software for any
+  purpose with or without fee is hereby granted, provided that the above
+  copyright notice and this permission notice appear in all copies.
+
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+The BSD 2-clause notice covers files written for FreeBSD (for example the RTL8821A
+USB code by Andriy Voskoboinyk):
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+  OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+  HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+  LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+  OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+  SUCH DAMAGE.
+
+
+2. Code written from specifications
+-----------------------------------
+
+The WPA2 key derivation and handshake (WPA2.swift), CCMP (CCMP.swift), TKIP
+(TKIP.swift) and the IPv4 pieces (HostNet.swift) were written from the IEEE
+802.11 and IETF specifications and are tested against published test vectors
+(the vectors come from IEEE 802.11i Annex H.2 and 802.11-2012 Annex M.6.3, and are
+cited next to each test). They are not copies of any other implementation, to the
+best of the authors' knowledge. The rate controller (RateControl.swift) follows
+the general idea of Minstrel but shares no code with it.
+
+
+3. Realtek firmware (not included)
+----------------------------------
+
+The RTL8821AU needs a firmware image. This repository does not contain it.
+tools/fetch_firmware.sh downloads it from FreeBSD's source tree, checks it
+against known SHA-256 sums, and stores it in firmware/ (ignored by git)
+together with Realtek's licence text.
+
+The firmware is Copyright (c) 2010-2011, Realtek Semiconductor Corporation. Its
+licence permits redistribution in binary form only, with the copyright notice
+and disclaimer, and forbids reverse engineering, decompilation or disassembly.
+Do not commit the firmware file to a public repository, and keep
+firmware/LICENSE.realtek with any copy you pass on.
+
+
+4. Trademarks
+-------------
+
+Realtek, TP-Link, Apple, macOS, FreeBSD and other product names are trademarks
+of their respective owners. They are used only to identify hardware and
+software this project works with. This project is not affiliated with or
+endorsed by any of them.
