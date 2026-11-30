@@ -45,8 +45,9 @@
         <key>SuccessfulExit</key>
         <false/>
     </dict>
+    <!-- Small backoff: a clean "no dongle" exit already stops us until the next attach event. -->
     <key>ThrottleInterval</key>
-    <integer>10</integer>
+    <integer>2</integer>
     <key>StandardOutPath</key>
     <string>/var/log/rtl8821au-deauth.log</string>
     <key>StandardErrorPath</key>
