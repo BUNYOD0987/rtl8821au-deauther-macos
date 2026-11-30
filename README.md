@@ -187,3 +187,61 @@ BSD 2-Clause, see [LICENSE](LICENSE). The chip bring-up is a port of the FreeBSD
 source tree. Its licence forbids reverse engineering and requires the notice to travel with any copy, so do not commit it.
 
 Realtek, TP-Link, Apple and macOS are trademarks of their owners. This project is not affiliated with or endorsed by them.
+
+---
+
+## Deauther add-on (this fork)
+
+This fork adds a **local-zone deauthentication tool** and a native macOS control app on top of the base
+driver. It reuses the driver's transmit path to send deauthentication frames to access points it can hear.
+
+**Scope and intent.** This is a small, contained tool: it works within radio range of a desktop USB dongle,
+excludes named networks (your own home network is excluded via `--exclude-ssid` / `--exclude-bssid`), and it
+is not, and must not be turned into, a wide-area jammer. Disrupting other people's communications is illegal
+in most jurisdictions — use it only on networks you own or have explicit permission to test, and check your
+local laws first. The authors take no responsibility for misuse.
+
+**Platforms.** The driver, the deauther and the app are **macOS-only** (IOUSBHost, utun, launchd — Apple
+APIs). On **Linux** the RTL8821AU chipset is served by native kernel drivers (`rtwn`, `88XXau`), and on
+**Windows** by the vendor driver — there the dongle works as an ordinary Wi-Fi adapter out of the box, and
+this repository's code does not need to run there.
+
+### Files added in this fork
+
+| File | What it is |
+| --- | --- |
+| `Sources/rtlctl/main.swift` — `deauth` command | Scan → deauthenticate stations and broadcast, with caching, exclusions and daemon-friendly flushing |
+| `Sources/RTL8821AU/Frames.swift` | Unicast and broadcast deauthentication frame builders |
+| `tools/com.rtl8821au.deauth.plist` | Root launch daemon: starts on dongle plug-in, stops on unplug |
+| `tools/install_deauther.sh` / `tools/uninstall_deauther.sh` | Install / remove the daemon (parks the Wi-Fi service while deauthing) |
+| `tools/DeautherApp/main.swift` | Native SwiftUI-free AppKit control panel: live status, stats, colored log, one-click on/off |
+
+### CLI usage
+
+```sh
+swift build -c release
+tools/fetch_firmware.sh
+
+# one shot: knock everyone off the networks it hears, run 30 seconds, leave your own network alone
+./.build/release/rtlctl deauth --secs 30 --exclude-ssid YourNetwork
+
+# target one access point specifically
+./.build/release/rtlctl deauth --bssid aa:bb:cc:dd:ee:ff --chan 6 --secs 15
+
+# as a daemon: plugged in = running, unplugged = stopped (sudo)
+sudo tools/install_deauther.sh
+```
+
+Options: `--band 2|5|all`, `--chans 1,6,11`, `--secs S` (0 = until ^C), `--burst N` (frames per station),
+`--gap MS`, `--repeat MS`, `--reason N`, `--dwell MS`, `--discover N` (re-scan every N cycles),
+`--exclude-ssid NAME`, `--exclude-bssid AA:BB:CC[:DD[:EE[:FF]]]`.
+
+### The app
+
+```sh
+swiftc -O -o /tmp/deauther-bin tools/DeautherApp/main.swift
+# bundle it like any app: see tools/DeautherApp/ — a dark AppKit panel with a live status light,
+# stats (APs, stations, frames), a colored log console and one-click on/off.
+```
+
+The daemon writes to `/var/log/rtl8821au-deauth.log`; the app reads the same log.

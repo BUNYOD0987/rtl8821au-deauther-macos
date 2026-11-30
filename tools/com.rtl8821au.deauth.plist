@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.rtl8821au.deauth</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/libexec/rtl8821au/rtlctl</string>
+        <string>deauth</string>
+        <string>--band</string>
+        <string>all</string>
+        <!-- Add exclusions here so your own network is never a target:
+        <string>--exclude-ssid</string>
+        <string>YourNetwork</string>
+        <string>--exclude-bssid</string>
+        <string>aa:bb:cc:dd:ee</string>
+        -->
+        <string>--fw</string>
+        <string>/usr/local/share/rtl8821au/rtwn-rtl8821aufw.bin</string>
+    </array>
+    <!-- Start when the dongle is plugged in (and at boot when it is already there). -->
+    <key>RunAtLoad</key>
+    <true/>
+    <key>LaunchEvents</key>
+    <dict>
+        <key>com.apple.iokit.matching</key>
+        <dict>
+            <key>com.rtl8821au.deauth.usb-attach</key>
+            <dict>
+                <key>IOProviderClass</key>
+                <string>IOUSBHostDevice</string>
+                <key>idVendor</key>
+                <integer>0x2357</integer>
+                <key>idProduct</key>
+                <integer>0x0120</integer>
+                <key>IOMatchLaunchStream</key>
+                <true/>
+            </dict>
+        </dict>
+    </dict>
+    <!-- Restart only after a crash; a normal exit (dongle unplugged) waits for the next attach event. -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+    <key>StandardOutPath</key>
+    <string>/var/log/rtl8821au-deauth.log</string>
+    <key>StandardErrorPath</key>
+    <string>/var/log/rtl8821au-deauth.log</string>
+</dict>
+</plist>
