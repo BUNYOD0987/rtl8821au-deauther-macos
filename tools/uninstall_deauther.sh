@@ -12,6 +12,8 @@ WIFID=/Library/LaunchDaemons/com.rtl8821au.wifid.plist
 
 launchctl bootout system/$LABEL 2>/dev/null || true
 rm -f "$PLIST"
+rm -f "/Library/Application Support/rtl8821au-deauth/deauth.conf"
+rmdir "/Library/Application Support/rtl8821au-deauth" 2>/dev/null || true
 rm -f /usr/local/libexec/rtl8821au/rtlctl
 rm -f /usr/local/share/rtl8821au/rtwn-rtl8821aufw.bin /usr/local/share/rtl8821au/LICENSE.realtek
 rmdir /usr/local/libexec/rtl8821au /usr/local/share/rtl8821au 2>/dev/null || true

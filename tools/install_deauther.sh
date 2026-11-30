@@ -31,6 +31,24 @@ install -m 755 -o root -g wheel "$BIN" "$LIBEXEC/rtlctl"
 install -m 644 -o root -g wheel "$FW" "$SHARE/rtwn-rtl8821aufw.bin"
 install -m 644 -o root -g wheel "$ROOT/firmware/LICENSE.realtek" "$SHARE/LICENSE.realtek"
 install -m 644 -o root -g wheel "$ROOT/tools/$LABEL.plist" "$PLIST"
+# config file: exclusions and tuning without reinstalling; create a commented template if absent
+CONF_DIR="/Library/Application Support/rtl8821au-deauth"
+if [ ! -f "$CONF_DIR/deauth.conf" ]; then
+    install -d -m 755 -o root -g wheel "$CONF_DIR"
+    cat > "$CONF_DIR/deauth.conf" <<'CONF'
+# Deauther config. Edit and restart the daemon (or toggle the app) to apply.
+# exclude_ssid = MyHomeNetwork
+# exclude_bssid = aa:bb:cc:dd:ee, 11:22:33:44:55
+# band = all          # 2 | 5 | all
+# burst = 8           # deauth frames per station per cycle
+# discover_every = 3  # full re-scan every N cycles
+# dwell_ms = 150
+# gap_ms = 2
+# reason = 7
+# secs = 0            # 0 = run until stopped
+CONF
+    chmod 644 "$CONF_DIR/deauth.conf"
+fi
 : > /var/log/rtl8821au-deauth.log
 chmod 644 /var/log/rtl8821au-deauth.log
 

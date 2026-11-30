@@ -319,23 +319,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     struct Stats {
         var cycle = 0, aps = 0, stations = 0, frames = 0
-        var totalFrames = 0, totalStations = 0, hadTotal = false
+        var reconn = 0, silent = 0
+        var totalFrames = 0, totalStations = 0, totalReconn = 0, hadTotal = false
     }
 
     func lastStats(from tail: String) -> Stats {
         var s = Stats()
         for sline in tail.split(separator: "\n") {
             let line = String(sline)
-            if let r = try? NSRegularExpression(pattern: #"cycle (\d+): (\d+) access point\(s\), (\d+) station\(s\), (\d+) frame\(s\)"#),
+            if let r = try? NSRegularExpression(pattern: #"cycle (\d+): (\d+) access point\(s\), (\d+) station\(s\), (\d+) frame\(s\)(?:, (\d+) reconnect\(s\) blocked, (\d+) station\(s\) went silent)?"#),
                let m = r.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) {
                 func g(_ i: Int) -> Int? { guard let rg = Range(m.range(at: i), in: line) else { return nil }; return Int(line[rg]) }
-                if let c = g(1), let a = g(2), let st = g(3), let f = g(4) { s.cycle = c; s.aps = a; s.stations = st; s.frames = f }
+                if let c = g(1), let a = g(2), let st = g(3), let f = g(4) {
+                    s.cycle = c; s.aps = a; s.stations = st; s.frames = f
+                    s.reconn = g(5) ?? 0; s.silent = g(6) ?? 0
+                }
             }
-            if let r = try? NSRegularExpression(pattern: #"done: (\d+) deauthentication frame\(s\) over \d+ cycle\(s\), (\d+) station\(s\) seen"#),
+            if let r = try? NSRegularExpression(pattern: #"done: (\d+) deauthentication frame\(s\) over \d+ cycle\(s\), (\d+) station\(s\) seen(?:, (\d+) reconnect\(s\) blocked)?"#),
                let m = r.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
                let r1 = Range(m.range(at: 1), in: line), let f = Int(line[r1]),
                let r2 = Range(m.range(at: 2), in: line), let st = Int(line[r2]) {
                 s.totalFrames = f; s.totalStations = st; s.hadTotal = true
+                if let r3 = Range(m.range(at: 3), in: line) { s.totalReconn = Int(line[r3]) ?? 0 }
             }
         }
         return s
@@ -371,7 +376,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             switch state {
             case .running:
                 self.apply(stateColor: Palette.green, chip: "РАБОТАЕТ",
-                           title: "Работает", sub: "свисток активен · фреймы в эфире")
+                           title: "Работает",
+                           sub: stats.cycle > 0
+                               ? "за цикл: +\(stats.reconn) не пустил назад · \(stats.silent) утихли"
+                               : "свисток активен · фреймы в эфире")
                 self.toggleButton.title = "Выключить"; self.toggleButton.setRed()
                 self.recDot.isHidden = false
                 self.setPulse(true)
@@ -392,7 +400,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.statNums[1].stringValue = stats.cycle > 0 ? "\(stats.stations)" : "—"
             self.statNums[2].stringValue = stats.cycle > 0 ? "\(stats.frames)" : "—"
             if stats.hadTotal {
-                self.totalLabel.stringValue = "последний сеанс: всего \(stats.totalFrames) фреймов · \(stats.totalStations) станций"
+                self.totalLabel.stringValue = "последний сеанс: всего \(stats.totalFrames) фреймов · \(stats.totalStations) станций · \(stats.totalReconn) возвратов заблокировано"
+            } else if stats.cycle > 0 {
+                self.totalLabel.stringValue = "всего блокировок возвратов за сеанс: \(stats.reconn)"
             } else { self.totalLabel.stringValue = "" }
             if tail != self.lastTail {
                 self.lastTail = tail

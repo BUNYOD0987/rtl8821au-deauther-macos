@@ -236,6 +236,21 @@ Options: `--band 2|5|all`, `--chans 1,6,11`, `--secs S` (0 = until ^C), `--burst
 `--gap MS`, `--repeat MS`, `--reason N`, `--dwell MS`, `--discover N` (re-scan every N cycles),
 `--exclude-ssid NAME`, `--exclude-bssid AA:BB:CC[:DD[:EE[:FF]]]`.
 
+Config file (installed at `/Library/Application Support/rtl8821au-deauth/deauth.conf`, edit + restart to apply):
+
+```ini
+exclude_ssid = MyHomeNetwork
+exclude_bssid = aa:bb:cc:dd:ee, 11:22:33:44:55
+band = all
+burst = 8
+discover_every = 3
+```
+
+v1.1 adds: **follow-up** — a station that starts re-authenticating gets an immediate fresh deauth while the
+daemon watches the air; **hit stats** — each cycle logs how many reconnects were blocked and how many stations
+went silent after being hit (real effect, not just frames sent); the config file above, so exclusions no longer
+require reinstalling.
+
 ### The app
 
 ```sh
