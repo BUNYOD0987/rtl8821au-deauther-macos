@@ -245,3 +245,24 @@ swiftc -O -o /tmp/deauther-bin tools/DeautherApp/main.swift
 ```
 
 The daemon writes to `/var/log/rtl8821au-deauth.log`; the app reads the same log.
+
+### Linux / Ubuntu
+
+The dongle itself works on Linux with the kernel's native drivers (`rtw88_8821au` / `rtl8821au`) as an ordinary
+Wi-Fi adapter. The deauthentication function on Linux uses the standard `aircrack-ng` suite:
+
+```sh
+sudo apt install aircrack-ng
+sudo tools/linux-deauth.sh --secs 30 --exclude-ssid YourNetwork --dwell 8
+```
+
+Options mirror the macOS tool: `--secs` (0 = until ^C), `--band 2|5|all`, `--chans 1,6,11`, `--dwell S`,
+`--burst N`, `--repeat S`, `--exclude-ssid`, `--exclude-bssid`. The script puts one interface into monitor
+mode, scans, excludes your networks, then deauthenticates each access point; `NetworkManager` is stopped and
+restarted around it. It was written for this repository but not hardware-tested — review it before running.
+
+### Windows
+
+The dongle works as an ordinary Wi-Fi adapter with the official Realtek/TP-Link driver. Windows' WLAN stack
+does not let an application send arbitrary 802.11 frames, so the deauthentication feature is not possible
+there; the macOS and Linux tools are the supported ways.
